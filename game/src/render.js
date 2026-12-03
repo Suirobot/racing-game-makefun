@@ -472,7 +472,16 @@ function drawResults(ctx, race) {
     ctx.fillText(`${i + 1}.  ${def.name}`, x + 66, y);
     ctx.textAlign = 'right';
     ctx.font = `19px ${FONT}`;
-    ctx.fillText(car.finished ? formatTime(car.finishTime) : 'DNF', x + 474, y);
+    // A car still running when the player finishes is not a DNF: show the gap
+    // to the winner in seconds, estimated from the distance still to cover.
+    let resultText;
+    if (car.finished) resultText = formatTime(car.finishTime);
+    else {
+      const winner = race.cars[race.standings[0]];
+      const metresLeft = (winner.progress - car.progress) * (race.track.length / race.track.count);
+      resultText = `+${(metresLeft / 305).toFixed(1)}s`;
+    }
+    ctx.fillText(resultText, x + 474, y);
     ctx.textAlign = 'left';
   });
   ctx.textAlign = 'center';

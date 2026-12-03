@@ -49,8 +49,10 @@ export function driverInput(driver, car, track, rivals, raceTime) {
   const steer = Math.max(-1, Math.min(1, err * 2.6));
 
   // Corner speed: the sharper the bend in the next stretch, the slower the target.
+  // race.js sets driver.catchUp (1.0 at the front, up to ~1.07 for a car far
+  // behind) so the field stays close for a whole race instead of stringing out.
   const bend = Math.max(bendAhead(track, car.sample, 26), bendAhead(track, car.sample, 52) * 0.8);
-  const cornerTop = CAR.topSpeed * driver.skill * Math.max(0.34, 1 - bend * 0.62);
+  const cornerTop = CAR.topSpeed * driver.skill * (driver.catchUp ?? 1) * Math.max(0.34, 1 - bend * 0.62);
   let throttle = speed < cornerTop ? 1 : 0;
   let brake = speed > cornerTop * 1.13;
 

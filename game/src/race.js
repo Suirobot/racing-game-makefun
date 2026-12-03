@@ -104,6 +104,15 @@ export function stepRace(race) {
   if (race.phase !== PHASE_RACING && race.phase !== PHASE_FINISHED) return;
   race.raceTime += STEP;
 
+  // Rubber-banding, kept gentle: a rival more than a third of a lap behind the
+  // leader gains up to 7% corner speed, so packs reform after every hairpin
+  // instead of the field stringing out by skill alone. The player never gains.
+  const leaderProgress = Math.max(...race.cars.map((c) => c.progress));
+  for (let slot = 1; slot < race.cars.length; slot += 1) {
+    const gap = leaderProgress - race.cars[slot].progress;
+    race.drivers[slot].catchUp = 1 + Math.min(0.07, Math.max(0, gap / race.track.count - 0.1) * 0.22);
+  }
+
   for (let slot = 0; slot < race.cars.length; slot += 1) {
     const car = race.cars[slot];
     const input = slot === 0
